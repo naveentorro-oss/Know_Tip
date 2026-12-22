@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 
 
-BARCODE_REPORT_PATH = Path(__file__).with_name("barcode_report (1).py")
+BARCODE_REPORT_PATH = Path(__file__).with_name("barcode_report.py")
 
 
 @st.cache_resource
