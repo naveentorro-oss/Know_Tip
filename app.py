@@ -1,22 +1,50 @@
+from io import BytesIO
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 
 st.title("Known Tip Reader")
 
-# File uploader widget
-uploaded_file = st.file_uploader("Upload an Excel file", type=["xlsx", "xls"])
+DEFAULT_EXCEL_PATH = Path(__file__).with_name("known_tips.xlsx")
+
+uploaded_file = st.file_uploader(
+    "Upload an Excel file",
+    type=["xlsx", "xls"],
+    key="known_tip_excel",
+)
 
 if uploaded_file is not None:
+    st.session_state["known_tip_excel_bytes"] = uploaded_file.getvalue()
+    st.session_state["known_tip_excel_name"] = uploaded_file.name
+
+if uploaded_file is not None:
+    excel_source = uploaded_file
+elif "known_tip_excel_bytes" in st.session_state:
+    excel_source = BytesIO(st.session_state["known_tip_excel_bytes"])
+    st.caption(f"Using uploaded file: {st.session_state['known_tip_excel_name']}")
+elif DEFAULT_EXCEL_PATH.exists():
+    excel_source = DEFAULT_EXCEL_PATH
+    st.caption(f"Using bundled file: {DEFAULT_EXCEL_PATH.name}")
+else:
+    excel_source = None
+    st.info("Upload an Excel file or add known_tips.xlsx beside app.py.")
+
+if excel_source is not None:
     try:
         # Load the Excel file to inspect sheet names
-        excel_file = pd.ExcelFile(uploaded_file)
+        if hasattr(excel_source, "seek"):
+            excel_source.seek(0)
+        excel_file = pd.ExcelFile(excel_source)
         sheet_names = excel_file.sheet_names
 
         # Dropdown to select a sheet if there are multiple
         selected_sheet = st.selectbox("Select a sheet", sheet_names)
 
         # Read the selected sheet into a DataFrame
-        df = pd.read_excel(uploaded_file, sheet_name=selected_sheet)
+        if hasattr(excel_source, "seek"):
+            excel_source.seek(0)
+        df = pd.read_excel(excel_source, sheet_name=selected_sheet)
         if df.shape[1] >= 5:
             df.iloc[:, 4] = df.iloc[:, 4].apply(
                 lambda value: str(value).strip()

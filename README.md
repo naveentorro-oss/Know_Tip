@@ -13,6 +13,10 @@ streamlit run app.py
 
 Upload a CSV or Excel report, choose the row, column, value, and aggregation fields, then select **Generate report**. Use **Download Excel report** to save the generated workbook. If the file contains an `Actioned By` column, you can optionally filter its values.
 
+## Keep a Known Tips workbook in the app
+
+The Known Tips Viewer can upload an Excel file as usual. To make an Excel file available by default, place it beside `app.py` with the name `known_tips.xlsx`. Streamlit will use the bundled workbook when no file is uploaded and also retain an uploaded file while the session remains open.
+
 ## Deploy on Streamlit Community Cloud
 
 1. Push this repository to GitHub.
