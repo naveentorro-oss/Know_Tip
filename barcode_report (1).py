@@ -97,44 +97,16 @@ def render_pivot_report():
         return
 
     report_module = load_barcode_report_module()
-    source_mode = st.radio(
-        "Report source",
-        ["Upload a file", "Download from URL"],
-        horizontal=True,
-    )
-
     source_path = None
-    if source_mode == "Upload a file":
-        uploaded_report = st.file_uploader(
-            "Upload report",
-            type=["xlsx", "xls", "xlsm", "csv"],
-            key="report_file",
-        )
-        if uploaded_report is not None:
-            suffix = Path(uploaded_report.name).suffix
-            temporary_dir = Path(tempfile.gettempdir())
-            source_path = temporary_dir / uploaded_report.name
-            source_path.write_bytes(uploaded_report.getvalue())
-    else:
-        source_url = st.text_input("Report URL")
-        if st.button("Download report"):
-            if not source_url.strip():
-                st.warning("Enter a report URL.")
-            else:
-                try:
-                    download_dir = Path(tempfile.gettempdir()) / "barcode_reports"
-                    source_path = report_module.download_excel_report(
-                        source_url.strip(),
-                        download_dir,
-                    )
-                    st.session_state["barcode_source_path"] = str(source_path)
-                    st.success(f"Downloaded: {source_path.name}")
-                except Exception as exc:
-                    st.error(f"Unable to download report: {exc}")
-
-        saved_source = st.session_state.get("barcode_source_path")
-        if saved_source:
-            source_path = Path(saved_source)
+    uploaded_report = st.file_uploader(
+        "Upload report",
+        type=["xlsx", "xls", "xlsm", "csv"],
+        key="report_file",
+    )
+    if uploaded_report is not None:
+        temporary_dir = Path(tempfile.gettempdir())
+        source_path = temporary_dir / uploaded_report.name
+        source_path.write_bytes(uploaded_report.getvalue())
 
     if source_path is None:
         return
